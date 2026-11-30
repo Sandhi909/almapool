@@ -67,7 +67,7 @@ function hari_tanggal_indo(?string $date = null): string
 }
 
 /**
- * Batas minggu ISO (Senin–Minggu) untuk $year minggu ke-$week.
+ * Batas minggu ISO (Seninâ€“Minggu) untuk $year minggu ke-$week.
  * @return array{0:string,1:string} [start, end] sebagai 'Y-m-d'.
  */
 function weekBounds(int $year, int $week): array
@@ -210,7 +210,7 @@ function pill_status(string $status): string
 
 /**
  * Hari libur = Sabtu/Minggu + tanggal di pengaturan holidays (satu per baris, YYYY-MM-DD).
- * Catatan: scan/check-in member diperlakukan sama untuk semua tier — tidak ada
+ * Catatan: scan/check-in member diperlakukan sama untuk semua tier â€” tidak ada
  * biaya tambahan yang dicatat otomatis oleh sistem (termasuk Silver di hari libur).
  */
 function is_libur(?string $date = null): bool
@@ -235,4 +235,101 @@ function silver_holiday_fee(): float
     } catch (Throwable $e) {
         return 15000.0;
     }
+}
+
+/* ============================================================
+ * Pengelompokan tiket (katalog kasir & master tiket)
+ * 1. Internal  : YAB/Mahasiswa, PSAM, Karyawan
+ * 2. Eksternal : Umum, Rombongan, Pengantar
+ * 3. Khusus    : Eksternal Khusus, Guru, Member Silver
+ * 4. Voucher
+ * Nilai kolom ticket_types.ticket_group memakai kunci sub-grup.
+ * ============================================================ */
+function ticket_groups(): array
+{
+    return [
+        'INTERNAL' => [
+            'label' => 'Internal',
+            'icon' => 'bi-building',
+            'subs' => [
+                'INTERNAL_YAB' => 'YAB / Mahasiswa',
+                'INTERNAL_PSAM' => 'PSAM',
+                'INTERNAL_KARYAWAN' => 'Karyawan',
+            ],
+        ],
+        'EKSTERNAL' => [
+            'label' => 'Eksternal',
+            'icon' => 'bi-globe2',
+            'subs' => [
+                'EKSTERNAL_UMUM' => 'Umum',
+                'EKSTERNAL_ROMBONGAN' => 'Rombongan',
+                'EKSTERNAL_PENGANTAR' => 'Pengantar',
+            ],
+        ],
+        'KHUSUS' => [
+            'label' => 'Tiket Khusus',
+            'icon' => 'bi-star',
+            'subs' => [
+                'KHUSUS_EKSTERNAL' => 'Eksternal Khusus',
+                'KHUSUS_GURU' => 'Guru',
+                'KHUSUS_SILVER' => 'Member Silver',
+            ],
+        ],
+        'VOUCHER' => [
+            'label' => 'Voucher',
+            'icon' => 'bi-ticket-perforated',
+            'subs' => [
+                'VOUCHER' => 'Voucher',
+            ],
+        ],
+    ];
+}
+
+/** Daftar rata kunci sub-grup => [group, group_label, sub_label, icon]. */
+function ticket_group_flat(): array
+{
+    static $flat = null;
+    if ($flat !== null) return $flat;
+    $flat = [];
+    foreach (ticket_groups() as $group => $def) {
+        foreach ($def['subs'] as $sub => $label) {
+            $flat[$sub] = [
+                'group' => $group,
+                'group_label' => $def['label'],
+                'sub_label' => $label,
+                'icon' => $def['icon'],
+            ];
+        }
+    }
+    return $flat;
+}
+
+/** Tebak sub-grup dari nama tiket (fallback untuk data lama / kolom kosong). */
+function ticket_group_guess(string $name): string
+{
+    $n = strtolower($name);
+    if (str_contains($n, 'voucher')) return 'VOUCHER';
+    if (str_contains($n, 'psam') || str_contains($n, 'santri')) return 'INTERNAL_PSAM';
+    if (str_contains($n, 'karyawan')) return 'INTERNAL_KARYAWAN';
+    if (str_contains($n, 'internal') || str_contains($n, 'mahasiswa')) return 'INTERNAL_YAB';
+    if (str_contains($n, 'khusus')) return 'KHUSUS_EKSTERNAL';
+    if (str_contains($n, 'pengantar')) return 'EKSTERNAL_PENGANTAR';
+    if (str_contains($n, 'rombongan')) return 'EKSTERNAL_ROMBONGAN';
+    return 'EKSTERNAL_UMUM';
+}
+
+/** Kunci sub-grup milik satu tiket; fallback otomatis bila kolom kosong. */
+function ticket_group_key(array $ticket): string
+{
+    $flat = ticket_group_flat();
+    $key = strtoupper(trim((string) ($ticket['ticket_group'] ?? '')));
+    if ($key !== '' && isset($flat[$key])) return $key;
+    return ticket_group_guess((string) ($ticket['name'] ?? ''));
+}
+
+/** Label tampilan grup tiket, mis. "Internal › YAB / Mahasiswa". */
+function ticket_group_label(array $ticket): string
+{
+    $f = ticket_group_flat()[ticket_group_key($ticket)] ?? null;
+    return $f ? ($f['group_label'] . ' › ' . $f['sub_label']) : '-';
 }

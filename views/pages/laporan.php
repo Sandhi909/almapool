@@ -71,7 +71,7 @@ $keYab = $cashbon + ($L['setoran'][2]['jumlah'] - $totBiaya);
 ?>
 <style>
 .lap-wrap{font-family:Arial,Helvetica,sans-serif;font-size:11.5px;color:#111;background:#fff}
-.lap-wrap table{border-collapse:collapse;width:100%;margin-bottom:2px}
+  .lap-wrap table { border-collapse: collapse; width: 100%; margin-bottom: 5px; table-layout: fixed; }
 .lap-wrap th,.lap-wrap td{border:1px solid #333;padding:3px 6px;vertical-align:top;box-sizing:border-box}
 .lap-wrap thead th{background:#d7e7f7;text-align:center}
 .lap-wrap tr.sec td,.lap-wrap tr.sec th{background:#fbe3ae;font-weight:700}
@@ -86,17 +86,22 @@ $keYab = $cashbon + ($L['setoran'][2]['jumlah'] - $totBiaya);
 @media print {
   .no-print { display: none !important; }
   .kasir-hero { display: none !important; }
-  .lap-wrap { font-size: 10.5px; }
-  .lap-wrap th, .lap-wrap td { padding: 2px 4px; border-color: #000; }
-  .lap-wrap thead th { background: #d7e7f7 !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tt-sidebar, .tt-topbar, .tt-user, .tt-brand { display: none !important; }
+  .tt-body { margin-left: 0 !important; }
+  .tt-main { padding: 0 !important; margin: 0 !important; }
+  .tt-card { box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+  .lap-wrap { font-size: 9.5px; }
+  .lap-wrap th, .lap-wrap td { padding: 1px 1px; border-color: #000; }
+  .lap-wrap thead th { background: #d7e7f7 !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; vertical-align: middle; line-height: 1.1; }
   .lap-wrap tr.sec td, .lap-wrap tr.sec th { background: #fbe3ae !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .lap-wrap tr.sec-bop td, .lap-wrap tr.sec-bop th { background: #d7e7f7 !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .lap-wrap tr.sec-bersih td, .lap-wrap tr.sec-bersih th { background: #bae6fd !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .lap-wrap tr.sec-setoran td, .lap-wrap tr.sec-setoran th { background: #d7e7f7 !important; color: #111 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .lap-wrap img { max-height: 50px; }
-  .lap-wrap table { page-break-inside: auto; }
+  .lap-wrap img { max-height: 28px; }
+  .lap-wrap table { page-break-inside: auto; width: 100% !important; table-layout: fixed; margin-bottom: 5px; }
   .lap-wrap tr { page-break-inside: avoid; page-break-after: auto; }
-  @page { margin: 10mm 8mm; size: A4; }
+  .lap-title { font-size: 12px; }
+  @page { margin: 4mm 4mm; size: 210mm 330mm; }
   body { margin: 0; padding: 0; }
 }
 </style>
@@ -197,12 +202,19 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
 <small class="text-muted d-block mb-2 no-print"><i class="bi bi-info-circle me-1"></i>Seluruh total dihitung otomatis dari transaksi pada periode di atas. Setoran QRIS, Transfer, dan Uang Tunai otomatis dari metode bayar transaksi kasir.</small>
 
 <div class="tt-card lap-wrap" id="lapPrint">
-  <div class="text-center mb-1"><img src="<?= url(APP_LOGO) ?>" alt="Logo" style="height:64px"></div>
+  <div class="text-center mb-1"><img src="<?= url(APP_LOGO) ?>" alt="Logo" style="height:28px"></div>
   <div class="lap-title">LAPORAN <?= e($judulLap) ?> <?= e($APP['nama_kolam']) ?></div>
   <div class="lap-title mb-1"><?= e($L['periode']) ?></div>
-  <div class="text-center fst-italic mb-2">Bissmillahirrahmanirrahim</div>
-
-  <table>
+  
+  <table style="table-layout:fixed">
+    <colgroup>
+      <col style="width:26px">
+      <col style="width:22%">
+      <col style="width:20%">
+      <col style="width:12%">
+      <col style="width:20%">
+      <col style="width:23%">
+    </colgroup>
     <tbody>
       <tr class="sec"><td style="width:26px">I.</td><td>Saldo Awal Kas</td>
         <td class="c">Bon blm disetor (Rp)</td><td class="r"><?= e($n($L['saldo_awal']['bon'])) ?></td>
@@ -211,26 +223,156 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
   </table>
   <table style="table-layout:fixed">
     <colgroup>
-      <col style="width:3%">
-      <col style="width:20%">
+      <col style="width:26px">
       <col style="width:9%">
-      <col style="width:7%">
+      <col style="width:21%">
+      <col style="width:6%">
       <col style="width:9%">
-      <col style="width:7%">
+      <col style="width:6%">
       <col style="width:9%">
-      <col style="width:7%">
+      <col style="width:6%">
       <col style="width:9%">
-      <col style="width:20%">
+      <col style="width:8%">
+      <col style="width:14%">
     </colgroup>
     <thead>
-      <tr><th colspan="10" style="text-align:left">II.&nbsp;&nbsp;Penerimaan</th></tr>
-      <tr><th style="width:26px">A</th><th>Tiket</th><th class="c" colspan="2">Tarif A</th><th class="c" colspan="2">Tarif B</th><th class="c" colspan="2">Tarif C</th><th class="c">Jumlah</th><th class="c" style="white-space:nowrap">Jumlah (Rp)</th></tr>
-      <tr><th></th><th></th><th class="c">(Rp)</th><th class="c">Pengunjung</th><th class="c">(Rp)</th><th class="c">Pengunjung</th><th class="c">(Rp)</th><th class="c">Pengunjung</th><th></th><th></th></tr>
+      <tr><th colspan="11" style="text-align:left">II.&nbsp;&nbsp;Penerimaan</th></tr>
+      <tr><th style="width:26px" rowspan="2">A</th><th rowspan="2">Kategori</th><th rowspan="2">Tiket</th><th class="c" colspan="2">Tarif A</th><th class="c" colspan="2">Tarif B</th><th class="c" colspan="2">Tarif C</th><th class="c" rowspan="2">Jumlah</th><th class="c" style="white-space:nowrap" rowspan="2">Jumlah (Rp)</th></tr>
+      <tr><th class="c">(Rp)</th><th class="c">Pengunjung</th><th class="c">(Rp)</th><th class="c">Pengunjung</th><th class="c">(Rp)</th><th class="c">Pengunjung</th></tr>
     </thead>
     <tbody>
-      <?php foreach ($tiketRows as $r): $lbr=$r['qa']+$r['qb']+$r['qc']; ?>
+      <?php
+      $tByName = [];
+      foreach ($TIKET as $t) $tByName[$t['name']] = $t;
+      $groupIndex = array_flip(array_keys(ticket_groups()));
+      $subIndex = [];
+      foreach (ticket_groups() as $g => $def) {
+          $i = 0;
+          foreach ($def['subs'] as $sk => $sl) { $subIndex[$sk] = $i++; }
+      }
+      $sortedTiket = $tiketRows;
+      usort($sortedTiket, function ($a, $b) use ($tByName, $groupIndex, $subIndex) {
+          $ta = $tByName[$a['nama']] ?? null;
+          $ka = $ta ? ticket_group_key($ta) : ticket_group_guess($a['nama']);
+          $fa = ticket_group_flat()[$ka] ?? null;
+          $ga = $fa['group'] ?? 'EKSTERNAL';
+          $tb = $tByName[$b['nama']] ?? null;
+          $kb = $tb ? ticket_group_key($tb) : ticket_group_guess($b['nama']);
+          $fb = ticket_group_flat()[$kb] ?? null;
+          $gb = $fb['group'] ?? 'EKSTERNAL';
+          $cmp = ($groupIndex[$ga] ?? 99) <=> ($groupIndex[$gb] ?? 99);
+          if ($cmp !== 0) return $cmp;
+          $sa = $subIndex[$ka] ?? 99;
+          $sb = $subIndex[$kb] ?? 99;
+          if ($sa !== $sb) return $sa <=> $sb;
+          return strcmp($a['nama'], $b['nama']);
+      });
+      // Kategori tampilan laporan. Tiket dengan kegiatan yang sama bisa
+      // digabung ke sub-grup lain khusus untuk laporan (kata kunci => sub-grup).
+      $mergeKat = [
+          'sport day' => 'INTERNAL_KARYAWAN',
+          'ekstrakurikuler' => 'INTERNAL_PSAM',
+          'cashback' => 'EKSTERNAL_UMUM',
+      ];
+      // Bersihkan nama tiket untuk ditampilkan (buang kata kategori yang sudah ada di kolom Kategori).
+      $cleanName = function (string $s): string {
+          $s = preg_replace('/^internal\s+/i', '', $s);
+          $s = preg_replace('/\beksternal\b/i', '', $s);
+          $s = preg_replace('/\s+/', ' ', trim($s));
+          return $s;
+      };
+      // Info kategori per baris.
+      $rowMeta = function (array $r) use ($tByName, $mergeKat) {
+          $t = $tByName[$r['nama']] ?? null;
+          $k = $t ? ticket_group_key($t) : ticket_group_guess($r['nama']);
+          $namaLower = mb_strtolower($r['nama']);
+          foreach ($mergeKat as $kw => $to) {
+              if (str_contains($namaLower, $kw)) { $k = $to; break; }
+          }
+          $f = ticket_group_flat()[$k] ?? null;
+          $group = $f['group'] ?? 'EKSTERNAL';
+          // Tampilan kategori: Internal & Eksternal digabung jadi satu label.
+          if ($group === 'INTERNAL' || $group === 'EKSTERNAL') {
+              $cat = $f['group_label'] ?? $group; // 'Internal' / 'Eksternal'
+          } elseif ($k === 'KHUSUS_EKSTERNAL') {
+              $cat = 'Eksternal Khusus';
+          } elseif ($group === 'VOUCHER') {
+              $cat = 'Voucher';
+          } else {
+              $cat = ($f['group_label'] ?? '-') . ' › ' . ($f['sub_label'] ?? '-');
+          }
+          $mergeCat = ($f['group_label'] ?? '-') . ' › ' . ($f['sub_label'] ?? '-');
+          return [
+              'key' => $k,
+              'cat' => $cat,
+              'mergeCat' => $mergeCat,
+              'group' => $group,
+          ];
+      };
+      // Gabungkan tiket dengan kategori & tarif A sama menjadi satu baris.
+      // Tarif B/C hanya dianggap pembeda bila memang ada pengunjungnya.
+      $rowsPrint = [];
+      foreach ($sortedTiket as $r) {
+          $m = $rowMeta($r);
+          $target = null;
+          foreach ($rowsPrint as $gi => $g) {
+              if ($g['mergeCat'] !== $m['mergeCat']) continue;
+              if ((float) $g['ta'] !== (float) $r['ta']) continue;
+              if ($g['qb'] > 0 && $r['qb'] > 0 && (float) $g['tb'] !== (float) $r['tb']) continue;
+              if ($g['qc'] > 0 && $r['qc'] > 0 && (float) $g['tc'] !== (float) $r['tc']) continue;
+              $target = $gi;
+              break;
+          }
+          if ($target === null) {
+              $rowsPrint[] = [
+                  'names' => [$cleanName($r['nama'])],
+                  'key' => $m['key'],
+                  'cat' => $m['cat'],
+                  'mergeCat' => $m['mergeCat'],
+                  'group' => $m['group'],
+                  'ta' => $r['ta'], 'tb' => $r['tb'], 'tc' => $r['tc'],
+                  'qa' => $r['qa'], 'qb' => $r['qb'], 'qc' => $r['qc'],
+                  'jml' => $r['jml'],
+              ];
+              continue;
+          }
+          $g = &$rowsPrint[$target];
+          $g['names'][] = $cleanName($r['nama']);
+          $g['qa'] += $r['qa'];
+          $g['qb'] += $r['qb'];
+          $g['qc'] += $r['qc'];
+          $g['jml'] += $r['jml'];
+          if ((float) $g['tb'] == 0.0) $g['tb'] = $r['tb'];
+          if ((float) $g['tc'] == 0.0) $g['tc'] = $r['tc'];
+          unset($g);
+      }
+      // Urutkan hasil gabungan sesuai urutan grup & sub-grup.
+      usort($rowsPrint, function ($a, $b) use ($groupIndex, $subIndex) {
+          $c = ($groupIndex[$a['group']] ?? 99) <=> ($groupIndex[$b['group']] ?? 99);
+          if ($c !== 0) return $c;
+          return ($subIndex[$a['key']] ?? 99) <=> ($subIndex[$b['key']] ?? 99);
+      });
+      // Hitung rowspan untuk kolom Kategori (gabung baris dengan kategori sama).
+      $catSpan = array_fill(0, count($rowsPrint), 0);
+      $i = 0; $total = count($rowsPrint);
+      while ($i < $total) {
+          $j = $i;
+          while ($j + 1 < $total && $rowsPrint[$j + 1]['cat'] === $rowsPrint[$i]['cat']) $j++;
+          $catSpan[$i] = $j - $i + 1;
+          $i = $j + 1;
+      }
+      ?>
+      <?php foreach ($rowsPrint as $idx => $r): $lbr = $r['qa'] + $r['qb'] + $r['qc']; ?>
+      <?php
+      $gKey = $r['group'];
+      $gBg = ['INTERNAL' => '#eef4ff', 'EKSTERNAL' => '#fef9e7', 'KHUSUS' => '#fdf2f8', 'VOUCHER' => '#ecfeff'][$gKey] ?? '#f3f4f6';
+      ?>
       <tr>
-        <td></td><td><?= e($r['nama']) ?></td>
+        <?php if ($idx === 0): ?><td rowspan="<?= max(1, count($rowsPrint)) ?>"></td><?php endif; ?>
+        <?php if ($catSpan[$idx] > 0): ?>
+        <td style="vertical-align:middle;background:<?= e($gBg) ?>;font-weight:600;font-size:1em;word-break:break-word;line-height:1.2" rowspan="<?= $catSpan[$idx] ?>"><?= e($r['cat']) ?></td>
+        <?php endif; ?>
+        <td><?= e(implode(', ', $r['names'])) ?></td>
         <td class="r"><?= e($n($r['ta'])) ?></td><td class="r"><?= e($n($r['qa'])) ?></td>
         <td class="r"><?= e($n($r['tb'])) ?></td><td class="r"><?= e($n($r['qb'])) ?></td>
         <td class="r"><?= e($n($r['tc'])) ?></td><td class="r"><?= e($n($r['qc'])) ?></td>
@@ -238,13 +380,13 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
         <td class="r b"><?= e($n($r['jml'])) ?></td>
       </tr>
       <?php endforeach; ?>
-      <tr class="sec-bop"><td colspan="8">Total Penerimaan dari Tiket</td><td></td><td class="r b"><?= e($n($totTiket)) ?></td></tr>
-      <tr class="sec-bop"><td colspan="8">Jumlah Tiket Keluar</td><td class="r b"><?= e($n($totLbr)) ?></td><td></td></tr>
+      <tr class="sec-bop"><td colspan="9">Total Penerimaan dari Tiket</td><td></td><td class="r b"><?= e($n($totTiket)) ?></td></tr>
+      <tr class="sec-bop"><td colspan="9">Jumlah Tiket Keluar</td><td class="r b"><?= e($n($totLbr)) ?></td><td></td></tr>
     </tbody>
   </table>
   <table style="table-layout:fixed">
     <colgroup>
-      <col style="width:3%">
+      <col style="width:26px">
       <col style="width:20%">
       <col style="width:10%">
       <col style="width:7%">
@@ -255,13 +397,14 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
       <col style="width:20%">
     </colgroup>
     <thead>
-      <tr><th style="width:26px">B</th><th>Jenis Member</th><th class="c" colspan="3">Gold</th><th class="c" colspan="3">Silver</th><th class="c" style="white-space:nowrap">Jumlah (Rp)</th></tr>
-      <tr><th></th><th></th><th class="c">Tarif (Rp)</th><th class="c">Qty</th><th class="c">Jumlah</th><th class="c">Tarif (Rp)</th><th class="c">Qty</th><th class="c">Jumlah</th><th></th></tr>
+      <tr><th style="width:26px" rowspan="2">B</th><th rowspan="2">Jenis Member</th><th class="c" colspan="3">Gold</th><th class="c" colspan="3">Silver</th><th class="c" style="white-space:nowrap" rowspan="2">Jumlah (Rp)</th></tr>
+      <tr><th class="c">Tarif (Rp)</th><th class="c">Qty</th><th class="c">Jumlah</th><th class="c">Tarif (Rp)</th><th class="c">Qty</th><th class="c">Jumlah</th></tr>
     </thead>
     <tbody>
-      <?php foreach ($memberRows as $r): ?>
+      <?php $mi = 0; foreach ($memberRows as $r): ?>
       <tr>
-        <td></td><td><?= e($r['jenis']) ?></td>
+        <?php if ($mi === 0 && count($memberRows) > 0): ?><td rowspan="<?= count($memberRows) ?>"></td><?php endif; $mi++; ?>
+        <td><?= e($r['jenis']) ?></td>
         <td class="r"><?= e($n($r['tg'])) ?></td><td class="r"><?= e($n($r['qg'])) ?></td><td class="r"><?= e($n($r['jg'])) ?></td>
         <td class="r"><?= e($n($r['ts'])) ?></td><td class="r"><?= e($n($r['qs'])) ?></td><td class="r"><?= e($n($r['js'])) ?></td>
         <td class="r"><?= e($n($r['jml'])) ?></td>
@@ -273,9 +416,9 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
         <td class="r b"><?= e($n($totMember)) ?></td></tr>
     </tbody>
   </table>
-  <table style="table-layout:fixed">
+  <table style="table-layout:fixed;margin-bottom:0">
     <colgroup>
-      <col style="width:3%">
+      <col style="width:26px">
       <col style="width:20%">
       <col style="width:12%">
       <col style="width:9%">
@@ -285,8 +428,8 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
       <col style="width:20%">
     </colgroup>
     <thead>
-      <tr><th style="width:26px">C</th><th>Jenis</th><th class="c">Tarif (Rp)</th><th class="c" colspan="2">Putra</th><th class="c" colspan="2">Putri</th><th class="c" style="white-space:nowrap">Jumlah (Rp)</th></tr>
-      <tr><th></th><th></th><th></th><th class="c">Qty</th><th class="c">Jumlah</th><th class="c">Qty</th><th class="c">Jumlah</th><th></th></tr>
+      <tr><th style="width:26px" rowspan="2">C</th><th rowspan="2">Jenis</th><th class="c" rowspan="2">Tarif (Rp)</th><th class="c" colspan="2">Putra</th><th class="c" colspan="2">Putri</th><th class="c" style="white-space:nowrap" rowspan="2">Jumlah (Rp)</th></tr>
+      <tr><th class="c">Qty</th><th class="c">Jumlah</th><th class="c">Qty</th><th class="c">Jumlah</th></tr>
     </thead>
     <tbody>
       <?php
@@ -297,11 +440,14 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
           if (str_contains($name, 'private') || str_contains($name, 'privat')) $privatRows[] = $r;
           elseif (str_contains($name, 'reguler') || str_contains($name, 'regular')) $regulerRows[] = $r;
       }
+      $lesRowCount = count($privatRows) + count($regulerRows) + 1;
+      $lesFirstCellDone = false;
       ?>
       <!-- PRIVATE rows -->
       <?php foreach ($privatRows as $r): ?>
       <tr>
-        <td></td><td><?= e(preg_replace('/^les\s+/i', '', (string)($r['jenis'] ?? ''))) ?></td><td class="r"><?= e($n($r['tarif'])) ?></td>
+        <?php if (!$lesFirstCellDone): ?><td rowspan="<?= $lesRowCount ?>"></td><?php $lesFirstCellDone = true; endif; ?>
+        <td><?= e(preg_replace('/^les\s+/i', '', (string)($r['jenis'] ?? ''))) ?></td><td class="r"><?= e($n($r['tarif'])) ?></td>
         <td class="r"><?= e($n($r['qputra'])) ?></td><td class="r"><?= e($n($r['jpra'])) ?></td>
         <td class="r"><?= e($n($r['qputri'])) ?></td><td class="r"><?= e($n($r['jpri'])) ?></td>
         <td class="r b"><?= e($n($r['jml'])) ?></td>
@@ -311,7 +457,8 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
       <!-- REGULER rows -->
       <?php foreach ($regulerRows as $r): ?>
       <tr>
-        <td></td><td><?= e(preg_replace('/^les\s+/i', '', (string)($r['jenis'] ?? ''))) ?></td><td class="r"><?= e($n($r['tarif'])) ?></td>
+        <?php if (!$lesFirstCellDone): ?><td rowspan="<?= $lesRowCount ?>"></td><?php $lesFirstCellDone = true; endif; ?>
+        <td><?= e(preg_replace('/^les\s+/i', '', (string)($r['jenis'] ?? ''))) ?></td><td class="r"><?= e($n($r['tarif'])) ?></td>
         <td class="r"><?= e($n($r['qputra'])) ?></td><td class="r"><?= e($n($r['jpra'])) ?></td>
         <td class="r"><?= e($n($r['qputri'])) ?></td><td class="r"><?= e($n($r['jpri'])) ?></td>
         <td class="r b"><?= e($n($r['jml'])) ?></td>
@@ -320,7 +467,8 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
 
       <!-- SEWA ALAT row -->
       <tr>
-        <td></td><td colspan="6">Sewa Alat</td>
+        <?php if (!$lesFirstCellDone): ?><td rowspan="<?= $lesRowCount ?>"></td><?php $lesFirstCellDone = true; endif; ?>
+        <td colspan="6">Sewa Alat</td>
         <td class="r b"><?= e($n($L['sewa_alat'])) ?></td>
       </tr>
 
@@ -332,27 +480,50 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
       <tr class="sec"><td></td><td colspan="6">Total Penerimaan</td><td class="r b"><?= e($n($totPenerimaan)) ?></td></tr>
     </tbody>
   </table>
-  <table>
+  <table style="table-layout:fixed">
+    <colgroup>
+      <col style="width:26px">
+      <col style="width:77%">
+      <col style="width:20%">
+    </colgroup>
     <tbody>
       <tr class="sec"><td style="width:26px">III.</td><td>Biaya Operasional Kolam</td><td class="c" style="width:140px">Jumlah (Rp)</td></tr>
-      <?php foreach ($L['biaya'] as $b): ?>
-      <tr><td></td><td><?= e($b['nama']) ?></td><td class="r"><?= e($n($b['jumlah'])) ?></td></tr>
+      <?php $bi = 0; foreach ($L['biaya'] as $b): ?>
+      <tr>
+        <?php if ($bi === 0 && count($L['biaya']) > 0): ?><td rowspan="<?= count($L['biaya']) ?>"></td><?php endif; $bi++; ?>
+        <td><?= e($b['nama']) ?></td><td class="r"><?= e($n($b['jumlah'])) ?></td></tr>
       <?php endforeach; ?>
       <tr class="sec"><td></td><td>Total Biaya Operasional</td><td class="r b"><?= e($n($totBiaya)) ?></td></tr>
       <tr class="sec"><td>IV.</td><td>Penerimaan di Kurang BOP Kolam</td><td class="r b"><?= e($n($bersih)) ?></td></tr>
     </tbody>
   </table>
-  <table>
+  <table style="table-layout:fixed">
+    <colgroup>
+      <col style="width:26px">
+      <col style="width:22%">
+      <col style="width:50%">
+      <col style="width:25%">
+    </colgroup>
     <tbody>
       <tr class="sec-setoran"><td style="width:26px">V.</td><td>Setoran</td><td class="c">Keterangan</td><td class="c" style="width:140px">Jumlah (Rp)</td></tr>
-      <tr><td></td><td rowspan="3">Cashbon disetor</td><td><?= e($L['setoran'][0]['nama']) ?></td><td class="r"><?= e($n($L['setoran'][0]['jumlah'])) ?></td></tr>
-      <tr><td></td><td><?= e($L['setoran'][1]['nama']) ?></td><td class="r"><?= e($n($L['setoran'][1]['jumlah'])) ?></td></tr>
-      <tr class="sec"><td></td><td>Total Cashbon</td><td class="r b"><?= e($n($cashbon)) ?></td></tr>
-      <tr><td></td><td>Setoran Uang Tunai</td><td></td><td class="r"><?= e($n($L['setoran'][2]['jumlah'] - $totBiaya)) ?></td></tr>
-      <tr class="sec"><td></td><td>Jumlah Setoran ke YAB</td><td></td><td class="r b"><?= e($n($keYab)) ?></td></tr>
+      <tr><td rowspan="5"></td><td rowspan="3" style="vertical-align:middle">Cashbon disetor</td><td><?= e($L['setoran'][0]['nama']) ?></td><td class="r"><?= e($n($L['setoran'][0]['jumlah'])) ?></td></tr>
+      <tr><td><?= e($L['setoran'][1]['nama']) ?></td><td class="r"><?= e($n($L['setoran'][1]['jumlah'])) ?></td></tr>
+      <tr class="sec"><td>Total Cashbon</td><td class="r b"><?= e($n($cashbon)) ?></td></tr>
+      <tr><td>Setoran Uang Tunai</td><td></td><td class="r"><?= e($n($L['setoran'][2]['jumlah'] - $totBiaya)) ?></td></tr>
+      <tr class="sec"><td>Jumlah Setoran ke YAB</td><td></td><td class="r b"><?= e($n($keYab)) ?></td></tr>
     </tbody>
   </table>
-  <table>
+  <table style="table-layout:fixed">
+    <colgroup>
+      <col style="width:26px">
+      <col style="width:17%">
+      <col style="width:18%">
+      <col style="width:12%">
+      <col style="width:18%">
+      <col style="width:12%">
+      <col style="width:8%">
+      <col style="width:12%">
+    </colgroup>
     <tbody>
       <tr class="sec"><td style="width:26px">VI.</td><td>Saldo Akhir Kas</td>
         <td class="c">Bon blm disetor (Rp)</td><td class="r" style="width:110px"><?= e($n($L['saldo_akhir']['bon'])) ?></td>
@@ -361,19 +532,19 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
     </tbody>
   </table>
 
-  <div class="mt-3" style="margin-top:40px">
+  <div class="mt-3" style="margin-top:12px">
     <b>Keterangan :</b>
-    <?php foreach ($L['keterangan'] as $k): ?><div style="margin-left:20px;font-size:10px">- <?= e($k) ?></div><?php endforeach; ?>
+    <?php foreach ($L['keterangan'] as $k): ?><div style="margin-left:20px;font-size:8px">- <?= e($k) ?></div><?php endforeach; ?>
   </div>
 
-  <table style="margin-top:48px;border:0;width:100%">
+  <table style="margin-top:12px;border:0;width:100%">
     <tbody>
       <tr>
         <?php $wTtd = $L['ttd'] ? (100 / count($L['ttd'])) : 33; foreach ($L['ttd'] as $t): ?>
         <td class="c" style="border:0;width:<?= $wTtd ?>%;padding:0;vertical-align:top">
-          <div style="height:72px"></div>
-          <div style="border-top:1px solid #333;padding-top:4px;font-size:10px;font-weight:700"><?= e($t['nama']) ?></div>
-          <div style="font-size:9px"><?= e($t['jabatan']) ?></div>
+          <div style="height:40px"></div>
+          <div style="border-top:1px solid #333;padding-top:3px;font-size:8.5px;font-weight:700"><?= e($t['nama']) ?></div>
+          <div style="font-size:7.5px"><?= e($t['jabatan']) ?></div>
         </td>
         <?php endforeach; ?>
       </tr>

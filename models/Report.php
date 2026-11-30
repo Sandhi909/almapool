@@ -34,15 +34,16 @@ class Report extends Model
 {
         $tickets = $this->query(
             "SELECT tt.name, tt.color, tt.price_a AS la, tt.price_b AS lb, tt.price_c AS lc,
-                    SUM(CASE WHEN ti.tariff_day = 'A' THEN ti.quantity ELSE 0 END) AS qa,
-                    SUM(CASE WHEN ti.tariff_day = 'B' THEN ti.quantity ELSE 0 END) AS qb,
-                    SUM(CASE WHEN ti.tariff_day = 'C' THEN ti.quantity ELSE 0 END) AS qc,
-                    SUM(ti.subtotal) AS subtotal,
+                    COALESCE(SUM(CASE WHEN ti.tariff_day = 'A' THEN ti.quantity ELSE 0 END),0) AS qa,
+                    COALESCE(SUM(CASE WHEN ti.tariff_day = 'B' THEN ti.quantity ELSE 0 END),0) AS qb,
+                    COALESCE(SUM(CASE WHEN ti.tariff_day = 'C' THEN ti.quantity ELSE 0 END),0) AS qc,
+                    COALESCE(SUM(ti.subtotal),0) AS subtotal,
                     MIN(ti.serial_start) AS seri_awal, MAX(ti.serial_end) AS seri_akhir,
                     MAX(ti.serial_prefix) AS seri_prefix
              FROM ticket_types tt
-             JOIN transaction_items ti ON ti.item_ref_id = tt.id AND ti.item_type = 'TIKET'
+             LEFT JOIN transaction_items ti ON ti.item_ref_id = tt.id AND ti.item_type = 'TIKET'
                 AND ti.transaction_id IN (SELECT id FROM transactions WHERE $txnWhere AND payment_status = 'PAID')
+             WHERE tt.is_active = 1
              GROUP BY tt.id, tt.name, tt.color
              ORDER BY tt.id", $txnParams);
 

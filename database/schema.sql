@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS ticket_types (
   require_nama TINYINT(1) NOT NULL DEFAULT 0,
   require_usia TINYINT(1) NOT NULL DEFAULT 0,
   is_internal TINYINT(1) NOT NULL DEFAULT 0,
+  ticket_group VARCHAR(30) NOT NULL DEFAULT '',
   serial_prefix VARCHAR(10) NOT NULL DEFAULT '',
   serial_next INT NOT NULL DEFAULT 1
 );

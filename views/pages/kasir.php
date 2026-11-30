@@ -14,6 +14,25 @@ $settings = $settings ?? [];
 .qty-input{width:64px;height:34px;border-radius:10px;text-align:center;font-weight:800;border:1.5px solid #e2e8f0;background:#fff}
 .qty-input:focus{border-color:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,.15)}
 .cart-card{border-radius:20px;border:1px solid #e0f2fe;background:#fff;box-shadow:0 10px 28px rgba(14,165,233,.12)}
+/* Pengelompokan tiket: Internal / Eksternal / Tiket Khusus / Voucher */
+.tiket-group{margin-bottom:1.25rem}
+.tiket-group.is-off{display:none}
+.tiket-grup-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tiket-grup-tab{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #e0f2fe;background:#fff;color:#0369a1;
+  border-radius:999px;padding:7px 14px;font-weight:700;font-size:.8rem;transition:.15s;cursor:pointer}
+.tiket-grup-tab .n{background:#e0f2fe;color:#0369a1;font-size:.68rem;font-weight:800;padding:1px 7px;border-radius:999px;line-height:1.5}
+.tiket-grup-tab:hover{border-color:#bae6fd;background:#f0f9ff}
+.tiket-grup-tab.active{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:transparent;color:#fff;
+  box-shadow:0 6px 16px rgba(2,132,199,.25)}
+.tiket-grup-tab.active .n{background:rgba(255,255,255,.25);color:#fff}
+.tiket-sub-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tiket-sub-tab{border:1px solid #e2e8f0;background:#f8fafc;color:#475569;border-radius:999px;padding:5px 12px;
+  font-size:.74rem;font-weight:700;transition:.15s;cursor:pointer}
+.tiket-sub-tab:hover{border-color:#bae6fd;background:#f0f9ff;color:#0369a1}
+.tiket-sub-tab.active{background:#0ea5e9;border-color:#0ea5e9;color:#fff}
+.tiket-subgroup-head{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:#0369a1;margin:0 0 .5rem 4px}
+.tiket-subgroup-head::before{content:'';width:5px;height:5px;border-radius:50%;background:#0ea5e9}
 </style>
 
 <div class="kasir-hero p-3 p-md-4 mb-3 d-flex flex-wrap align-items-center gap-3 position-relative" style="z-index:1">
@@ -60,9 +79,71 @@ $settings = $settings ?? [];
           <i class="bi bi-search position-absolute" style="left:14px;top:50%;transform:translateY(-50%);color:#0ea5e9"></i>
           <input class="form-control ps-5" id="cariItem" placeholder="Cari tiket..." style="border-radius:14px;height:44px;border:1.5px solid #bae6fd;background:#fff">
         </div>
-        <div class="row g-3 katalog-grid" id="katalog">
-          <?php foreach ($TIKET as $t): ?>
-          <div class="col-md-6 katalog-item" data-nama="<?= e(strtolower($t['name'].' '.$t['color'])) ?>">
+        <?php
+        $tiketGroupFlat = ticket_group_flat();
+        $tiketByGroup = [];
+        foreach (($TIKET ?? []) as $tRow) {
+            $gk = ticket_group_key($tRow);
+            $gp = $tiketGroupFlat[$gk]['group'] ?? 'EKSTERNAL';
+            $tiketByGroup[$gp][$gk][] = $tRow;
+        }
+        ?>
+        <?php
+        // Default katalog: grup Eksternal (paling sering dipakai), fallback ke grup pertama yang tersedia.
+        $grupAktif = '';
+        if (!empty($tiketByGroup['EKSTERNAL'])) {
+            $grupAktif = 'EKSTERNAL';
+        } else {
+            foreach (ticket_groups() as $gKey => $gDef) {
+                if (!empty($tiketByGroup[$gKey])) { $grupAktif = $gKey; break; }
+            }
+        }
+        ?>
+        <?php
+        // Urutan tab: Eksternal dulu, lalu Internal, baru grup lainnya.
+        $allGroups = ticket_groups();
+        $grupUrut = [];
+        foreach (['EKSTERNAL', 'INTERNAL'] as $gk) {
+            if (isset($allGroups[$gk])) $grupUrut[$gk] = $allGroups[$gk];
+        }
+        foreach ($allGroups as $gk => $gd) {
+            if (!isset($grupUrut[$gk])) $grupUrut[$gk] = $gd;
+        }
+        ?>
+        <div class="tiket-grup-tabs" id="tiketGrupTabs" role="tablist">
+          <?php foreach ($grupUrut as $gKey => $gDef): ?>
+          <?php if (empty($tiketByGroup[$gKey])) continue; ?>
+          <button type="button" role="tab" class="tiket-grup-tab<?= $gKey === $grupAktif ? ' active' : '' ?>"
+                  data-grup="<?= e($gKey) ?>" aria-selected="<?= $gKey === $grupAktif ? 'true' : 'false' ?>">
+            <i class="bi <?= e($gDef['icon']) ?>"></i>
+            <span><?= e($gDef['label']) ?></span>
+            <span class="n"><?= array_sum(array_map('count', $tiketByGroup[$gKey])) ?></span>
+          </button>
+          <?php endforeach; ?>
+        </div>
+        <div class="tiket-sub-tabs mb-3" id="tiketSubTabs">
+          <?php foreach ($grupUrut as $gKey => $gDef): ?>
+          <?php if (empty($tiketByGroup[$gKey])) continue; ?>
+          <div class="tiket-sub-group" data-grup="<?= e($gKey) ?>" style="<?= $gKey === $grupAktif ? '' : 'display:none' ?>">
+            <button type="button" class="tiket-sub-tab active" data-grup="<?= e($gKey) ?>" data-sub="">Semua</button>
+            <?php foreach ($gDef['subs'] as $subKey => $subLabel): ?>
+            <?php if (empty($tiketByGroup[$gKey][$subKey])) continue; ?>
+            <button type="button" class="tiket-sub-tab" data-grup="<?= e($gKey) ?>" data-sub="<?= e($subKey) ?>"><?= e($subLabel) ?></button>
+            <?php endforeach; ?>
+          </div>
+          <?php endforeach; ?>
+        </div>
+        <div id="katalog" class="katalog-wrap">
+          <?php foreach ($grupUrut as $gKey => $gDef): ?>
+          <?php if (empty($tiketByGroup[$gKey])) continue; ?>
+          <div class="tiket-group<?= $gKey === $grupAktif ? '' : ' is-off' ?>" data-grup="<?= e($gKey) ?>">
+            <?php foreach ($gDef['subs'] as $subKey => $subLabel): ?>
+            <?php if (empty($tiketByGroup[$gKey][$subKey])) continue; ?>
+            <div class="tiket-subgroup">
+              <div class="tiket-subgroup-head"><?= e($subLabel) ?></div>
+              <div class="row g-3 katalog-grid">
+                <?php foreach ($tiketByGroup[$gKey][$subKey] as $t): ?>
+                <div class="col-md-6 katalog-item" data-nama="<?= e(strtolower($t['name'].' '.$t['color'].' '.$gDef['label'].' '.$subLabel)) ?>" data-sub="<?= e($subKey) ?>">
             <div class="tiket-card p-3 h-100 d-flex flex-column">
               <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
@@ -133,8 +214,14 @@ $settings = $settings ?? [];
                 <?php endif; ?>
               </div>
             </div>
+                </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
+            <?php endforeach; ?>
           </div>
           <?php endforeach; ?>
+          <div class="text-center text-muted py-4 d-none" id="katalogKosong"><i class="bi bi-search me-1"></i>Tidak ada tiket yang cocok.</div>
         </div>
       </div>
 
@@ -988,12 +1075,63 @@ document.addEventListener('DOMContentLoaded', function () {
         });
       });
   });
-  $('cariItem').addEventListener('input', function () {
-    const q = this.value.toLowerCase();
+  let grupAktif = (document.querySelector('.tiket-grup-tab.active')?.dataset.grup) || '';
+  let subAktif = '';
+  function filterKatalog() {
+    const q = (document.getElementById('cariItem')?.value || '').trim().toLowerCase();
     document.querySelectorAll('.katalog-item').forEach(el => {
-      el.style.display = el.dataset.nama.includes(q) ? '' : 'none';
+      const matchQ = (q === '' || el.dataset.nama.includes(q));
+      const matchSub = (subAktif === '' || el.dataset.sub === subAktif);
+      el.classList.toggle('d-none', !(matchQ && matchSub));
     });
-  });
+    // Sembunyikan sub-grup yang tidak punya tiket cocok.
+    document.querySelectorAll('.tiket-subgroup').forEach(sg => {
+      sg.classList.toggle('d-none', !sg.querySelector('.katalog-item:not(.d-none)'));
+    });
+    let total = 0;
+    document.querySelectorAll('.tiket-group').forEach(g => {
+      const visible = g.querySelector('.katalog-item:not(.d-none)');
+      g.classList.toggle('d-none', !visible);
+      if (visible && !g.classList.contains('is-off')) {
+        total += g.querySelectorAll('.katalog-item:not(.d-none)').length;
+      }
+    });
+    const kosong = document.getElementById('katalogKosong');
+    if (kosong) kosong.classList.toggle('d-none', total > 0);
+  }
+  // Tab grup: hanya grup terpilih yang ditampilkan.
+  const tabsGrup = document.querySelectorAll('.tiket-grup-tab');
+  tabsGrup.forEach(tab => tab.addEventListener('click', function () {
+    grupAktif = this.dataset.grup;
+    tabsGrup.forEach(t => {
+      const on = t.dataset.grup === grupAktif;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tiket-group').forEach(el => el.classList.toggle('is-off', el.dataset.grup !== grupAktif));
+    // Tampilkan sub-tab grup yang dipilih, sembunyikan yang lain; reset sub ke "Semua".
+    document.querySelectorAll('.tiket-sub-group').forEach(c => {
+      c.style.display = (c.dataset.grup === grupAktif) ? '' : 'none';
+    });
+    subAktif = '';
+    document.querySelectorAll('.tiket-sub-group').forEach(c => {
+      if (c.dataset.grup === grupAktif) {
+        c.querySelectorAll('.tiket-sub-tab').forEach(b => b.classList.toggle('active', b.dataset.sub === ''));
+      }
+    });
+    filterKatalog();
+  }));
+  // Tab sub-grup.
+  document.querySelectorAll('.tiket-sub-tab').forEach(tab => tab.addEventListener('click', function () {
+    subAktif = this.dataset.sub;
+    const g = this.dataset.grup;
+    document.querySelectorAll(`.tiket-sub-group[data-grup="${g}"] .tiket-sub-tab`).forEach(b =>
+      b.classList.toggle('active', b.dataset.sub === subAktif));
+    filterKatalog();
+  }));
+  const cariEl = document.getElementById('cariItem');
+  if (cariEl) cariEl.addEventListener('input', filterKatalog);
+  filterKatalog();
    syncRombonganExtra(); render();
  });
 </script>

@@ -370,10 +370,13 @@ class MasterController
         $act = (string) post('action', '');
         $id = (int) post('id', 0);
         if ($act === 'tiket') {
+            $groupKeys = array_keys(ticket_group_flat());
+            $groupIn = strtoupper(trim((string) post('ticket_group', '')));
             $d = ['name' => (string) post('nama', ''), 'color' => (string) post('warna', '-'),
                 'price_a' => to_money(post('a', 0)), 'price_b' => to_money(post('b', 0)), 'price_c' => to_money(post('c', 0)),
                 'is_active' => post('is_active') === '0' ? 0 : 1,
                 'is_internal' => post('is_internal') === '1' ? 1 : 0,
+                'ticket_group' => in_array($groupIn, $groupKeys, true) ? $groupIn : 'EKSTERNAL_UMUM',
                 'is_tagihan' => post('is_tagihan') === '1' ? 1 : 0,
                 'kelas_aktif' => post('kelas_aktif') === '1' ? 1 : 0,
                 'require_jenjang' => post('require_jenjang') === '1' ? 1 : 0,
@@ -389,6 +392,7 @@ class MasterController
                 } elseif(str_contains($e->getMessage(),'require_usia')){ unset($d['require_usia']); $id ? (new TicketType())->update($id,$d) : (new TicketType())->create($d);
                 } elseif(str_contains($e->getMessage(),'is_tagihan')){ unset($d['is_tagihan']); $id ? (new TicketType())->update($id,$d) : (new TicketType())->create($d);
                 } elseif(str_contains($e->getMessage(),'kelas_aktif')){ unset($d['kelas_aktif']); $id ? (new TicketType())->update($id,$d) : (new TicketType())->create($d);
+                } elseif(str_contains($e->getMessage(),'ticket_group')){ unset($d['ticket_group']); $id ? (new TicketType())->update($id,$d) : (new TicketType())->create($d);
                 } else throw $e;
             }
             flash('success', 'Paket tiket disimpan.');

@@ -19,8 +19,8 @@
   </div>
 </div>
 <style>
-  /* Struk thermal 58mm - ditebelin untuk printer thermal */
-  #strukPrint { max-width: 58mm; width: 58mm; margin: 0 auto; font-size: 11.5px; padding: 8px; font-weight: 700; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Struk thermal 80mm - ditebelin untuk printer thermal */
+  #strukPrint { max-width: 80mm; width: 80mm; margin: 0 auto; font-size: 11.5px; padding: 8px; font-weight: 700; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #strukPrint * { color: #000 !important; }
   #strukPrint table, #strukPrint div { font-weight: 700; }
   #strukPrint .fw-bold { font-weight: 800 !important; }
@@ -28,16 +28,16 @@
   .struk-divider-dashed { border: 0; border-top: 1.5px dashed #000; margin: 7px 0; opacity: 1; }
   .struk-divider-double { border: 0; border-top: 3px double #000; margin: 7px 0; opacity: 1; height: 3px; }
   @media print {
-    @page { size: 58mm auto; margin: 0; }
-    html, body { width: 58mm; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+    @page { size: 80mm auto; margin: 0; }
+    html, body { width: 80mm; margin: 0 !important; padding: 0 !important; background: #fff !important; }
     .kasir-hero, .no-print { display: none !important; }
     .tt-sidebar, .tt-topbar, .tt-bottomnav { display: none !important; }
     .tt-body { margin-left: 0 !important; }
     .tt-main { padding: 0 !important; }
     .row.justify-content-center { margin: 0 !important; display: block !important; }
-    .row.justify-content-center > [class*="col-"] { max-width: 58mm !important; width: 58mm !important; padding: 0 !important; margin: 0 auto !important; flex: none !important; }
-    #strukPrint { border: none !important; box-shadow: none !important; border-radius: 0 !important; width: 58mm !important; max-width: 58mm !important; }
-    #strukPrint img { height: 48px !important; }
+    .row.justify-content-center > [class*="col-"] { max-width: 80mm !important; width: 80mm !important; padding: 0 !important; margin: 0 auto !important; flex: none !important; }
+    #strukPrint { border: none !important; box-shadow: none !important; border-radius: 0 !important; width: 80mm !important; max-width: 80mm !important; }
+    #strukPrint img { height: 32px !important; }
   }
 </style>
 
@@ -45,30 +45,23 @@
   <div class="col-md-5">
     <div class="tt-card" id="strukPrint" style="font-family:'Courier New',monospace;font-size:11.5px;font-weight:700;color:#000">
       <div class="text-center">
-        <img src="<?= url(APP_LOGO) ?>" alt="Logo" style="height:48px">
-        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:13px;color:#000">Tiket Kolam Renang Al Ma'soem</div>
+        <img src="<?= url(APP_LOGO) ?>" alt="Logo" style="height:32px">
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:13px;color:#000">Kolam Renang Al Ma'soem</div>
         <hr class="struk-divider-double">
       </div>
       <table class="w-100">
-        <tr><td>No. Transaksi</td><td class="text-end fw-bold"><?= e($t['number']) ?></td></tr>
+        <tr><td style="white-space:nowrap">No. Transaksi</td><td class="text-end fw-bold" style="white-space:nowrap"><?= e($t['number']) ?></td></tr>
         <tr><td>Tanggal</td><td class="text-end"><?= e(date('d/m/Y', strtotime($t['created_at']))) ?></td></tr>
         <tr><td>Kasir</td><td class="text-end"><?= e($t['kasir'] ?: '-') ?></td></tr>
       </table>
       <hr class="struk-divider-dashed">
       <?php foreach ($items as $it):
-        $label = $it['item_name'];
+        $label = trim(preg_replace('/^tiket\s+/i', '', (string) $it['item_name']));
         if (!empty($it['detail'])) $label .= ' (' . $it['detail'] . ')';
-        $seri = '';
-        if (!empty($it['serial_start'])) {
-            $pref = $it['serial_prefix'] ?? '';
-            $s = $pref . str_pad((string)$it['serial_start'],4,'0',STR_PAD_LEFT);
-            $e = $pref . str_pad((string)$it['serial_end'],4,'0',STR_PAD_LEFT);
-            $seri = $s === $e ? $s : $s.' - '.$e;
-        }
       ?>
-      <div><?= e($label) ?><?php if($seri): ?> <span style="font-size:10px">[#<?= e($seri) ?>]</span><?php endif; ?></div>
-      <div class="d-flex"><span><?= rtrim(rtrim(number_format((float) $it['quantity'], 2, ',', '.'), '0'), ',') ?> x <?= number_format($it['unit_price'], 0, ',', '.') ?></span>
-        <span class="ms-auto"><?= number_format($it['subtotal'], 0, ',', '.') ?></span></div>
+      <div><?= e($label) ?></div>
+      <div class="d-flex"><span><?= rtrim(rtrim(number_format((float) $it['quantity'], 2, ',', '.'), '0'), ',') ?> x Rp<?= number_format($it['unit_price'], 0, ',', '.') ?></span>
+        <span class="ms-auto">Rp<?= number_format($it['subtotal'], 0, ',', '.') ?></span></div>
       <?php endforeach; ?>
       <hr class="struk-divider-dashed">
       <div class="d-flex fw-bold" style="font-size:13px;font-weight:800"><span>TOTAL</span><span class="ms-auto">Rp<?= number_format($t['amount'], 0, ',', '.') ?></span></div>
@@ -103,7 +96,7 @@
         <div class="small mt-2" style="font-weight:800">terima kasih &amp; selamat berenang!</div>
       </div>
     </div>
-    <small class="text-muted d-block text-center mt-1 no-print">Kertas thermal 58mm — gunakan setting kertas 58mm saat cetak.</small>
+    <small class="text-muted d-block text-center mt-1 no-print">Kertas thermal 80mm — gunakan setting kertas 80mm saat cetak.</small>
   </div>
 </div>
 

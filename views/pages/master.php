@@ -33,23 +33,25 @@ $delForm = function (string $tabel, int $id): string {
 <div class="tab-content">
   <div class="tab-pane fade show active" id="tab-tiket">
     <div class="tt-card">
-      <div class="d-flex align-items-center gap-2 mb-2"><b>Paket Tiket (7 jenis + warna)</b>
+      <div class="d-flex align-items-center gap-2 mb-2"><b>Paket Tiket (<?= count($TIKET) ?> jenis + warna)</b>
         <button class="btn btn-tt btn-sm ms-auto" type="button" data-bs-toggle="modal" data-bs-target="#tiketModal"><i class="bi bi-plus-lg me-1"></i>Tambah Tiket</button></div>
       <div class="table-responsive"><table class="table tt-table align-middle mb-0">
-        <thead><tr><th>Jenis Tiket</th><th>Warna</th><th class="text-end">Tarif A</th><th class="text-end">Tarif B</th><th class="text-end">Tarif C</th><th>Kategori</th><th>Opsi</th><th>Nomor Seri</th><th>Status</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Jenis Tiket</th><th>Warna</th><th class="text-end">Tarif A</th><th class="text-end">Tarif B</th><th class="text-end">Tarif C</th><th>Grup</th><th>Kategori</th><th>Opsi</th><th>Nomor Seri</th><th>Status</th><th>Aksi</th></tr></thead>
         <tbody>
           <?php foreach ($TIKET as $t): ?>
+          <?php $tg = ticket_group_flat()[ticket_group_key($t)] ?? null; ?>
           <tr><td><b><?= e($t['name']) ?></b></td><td><span class="pill pill-blue"><?= e($t['color']) ?></span></td>
             <td class="text-end num"><?= $t['price_a'] ? number_format($t['price_a'], 0, ',', '.') : '-' ?></td>
             <td class="text-end num"><?= $t['price_b'] ? number_format($t['price_b'], 0, ',', '.') : '-' ?></td>
             <td class="text-end num"><?= $t['price_c'] ? number_format($t['price_c'], 0, ',', '.') : '-' ?></td>
+            <td class="small"><?php if ($tg): ?><span class="pill" style="background:#e0f2fe;color:#0369a1;font-size:.65rem"><?= e($tg['group_label']) ?></span> <span class="text-muted" style="font-size:.7rem"><?= e($tg['sub_label']) ?></span><?php else: ?><span class="text-muted">-</span><?php endif; ?></td>
             <td><?php if(!empty($t['is_internal'])) echo '<span class="pill pill-green" style="font-size:.65rem">Internal</span>'; else echo '<span class="pill pill-amber" style="font-size:.65rem">Eksternal</span>'; ?><?php if(!empty($t['is_tagihan'])) echo ' <span class="pill pill-blue" style="font-size:.65rem">Tagihan</span>'; ?><?php if(!empty($t['kelas_aktif'])) echo ' <span class="pill" style="background:#ede9fe;color:#6d28d9">Kelas</span>'; ?></td>
             <td class="small"><?php if(!empty($t['require_jenjang'])) echo '<span class="pill pill-amber" style="font-size:.65rem">Jenjang</span> '; if(!empty($t['require_usia']??0)) echo '<span class="pill pill-green" style="font-size:.65rem">Usia</span> '; if(!empty($t['require_nama'])) echo '<span class="pill pill-blue" style="font-size:.65rem">Rombongan</span>'; if(empty($t['require_jenjang'])&&empty($t['require_nama'])&&empty($t['require_usia']??0)) echo '<span class="text-muted">-</span>'; ?></td>
             <td class="small num"><?= e($t['serial_prefix'] ?? '') ?><?= str_pad((string)($t['serial_next'] ?? 1),4,'0',STR_PAD_LEFT) ?> <small class="text-muted">next</small></td>
             <td><?= (int) $t['is_active'] ? '<span class="pill pill-green"><span class="dot"></span>Aktif</span>' : '<span class="pill pill-grey">Nonaktif</span>' ?></td>
             <td class="text-nowrap">
               <button class="btn btn-light btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#tiketModal"
-                data-row='<?= e(json_encode($t, JSON_HEX_APOS | JSON_HEX_QUOT)) ?>'>Edit</button>
+                data-row='<?= e(json_encode(array_merge($t, ['ticket_group' => ticket_group_key($t)]), JSON_HEX_APOS | JSON_HEX_QUOT)) ?>'>Edit</button>
               <?= $delForm('tiket', (int) $t['id']) ?>
             </td></tr>
           <?php endforeach; ?>
@@ -305,11 +307,20 @@ $modal = function (string $id, string $title, string $action, string $body): voi
         . '<div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button class="btn btn-tt" type="submit">Simpan</button></div>'
         . '</form></div></div>';
 };
+$grupOptions = '';
+foreach (ticket_groups() as $gDef) {
+    $grupOptions .= '<optgroup label="' . e($gDef['label']) . '">';
+    foreach ($gDef['subs'] as $k => $l) {
+        $grupOptions .= '<option value="' . e($k) . '">' . e($l) . '</option>';
+    }
+    $grupOptions .= '</optgroup>';
+}
 $modal('tiketModal', 'Paket Tiket',
     'tiket',
     '<div class="col-12"><label class="form-label fw-semibold">Jenis Tiket</label><input class="form-control f-nama" name="nama" required></div>'
     . '<div class="col-6"><label class="form-label fw-semibold">Warna</label><input class="form-control f-warna" name="warna"></div>'
     . '<div class="col-6"><label class="form-label fw-semibold">Status</label><select class="form-select f-aktif" name="is_active"><option value="1">Aktif</option><option value="0">Nonaktif</option></select></div>'
+    . '<div class="col-6"><label class="form-label fw-semibold">Grup Tiket (Katalog Kasir)</label><select class="form-select f-grup" name="ticket_group">' . $grupOptions . '</select><small class="text-muted" style="font-size:.68rem">Menentukan judul kelompok di katalog tiket Kasir.</small></div>'
     . '<div class="col-6"><label class="form-label fw-semibold">Kategori Laporan</label><select class="form-select f-kategori" name="is_internal"><option value="0">Eksternal</option><option value="1">Internal</option></select><small class="text-muted" style="font-size:.68rem">Internal = Karyawan/Keluarga/Siswa/Santri, Eksternal = Umum/Rombongan</small></div>'
     . '<div class="col-6 d-flex align-items-end"><small class="text-muted" style="font-size:.70rem">Kategori menentukan hitungan Internal vs Eksternal di Laporan Kunjungan.</small></div>'
     . '<div class="col-4"><label class="form-label fw-semibold">Tarif A</label><input class="form-control num f-a" name="a" inputmode="numeric"></div>'
@@ -377,6 +388,7 @@ document.querySelectorAll('.modal').forEach(function (md) {
     const uEl0 = md.querySelector('.f-usia'); if(uEl0) uEl0.checked = false;
     const tgEl0 = md.querySelector('.f-tagihan'); if(tgEl0) tgEl0.checked = false;
     const kelasEl0 = md.querySelector('.f-kelas'); if(kelasEl0) kelasEl0.checked = false;
+    const grupEl0 = md.querySelector('.f-grup'); if (grupEl0) grupEl0.value = 'EKSTERNAL_UMUM';
     if (!row) return;
     set('.f-nama', row.name); set('.f-warna', row.color); set('.f-a', row.price_a); set('.f-b', row.price_b); set('.f-c', row.price_c);
     const jenjangEl = md.querySelector('.f-jenjang'); if(jenjangEl) jenjangEl.checked = !!(row.require_jenjang && parseInt(row.require_jenjang));
@@ -385,6 +397,7 @@ document.querySelectorAll('.modal').forEach(function (md) {
     const tagihanEl = md.querySelector('.f-tagihan'); if(tagihanEl) tagihanEl.checked = !!(row.is_tagihan && parseInt(row.is_tagihan));
     const kelasEl = md.querySelector('.f-kelas'); if(kelasEl) kelasEl.checked = !!(row.kelas_aktif && parseInt(row.kelas_aktif));
     const katEl = md.querySelector('.f-kategori'); if(katEl) katEl.value = String(row.is_internal ?? 0);
+    set('.f-grup', row.ticket_group);
     set('.f-prefix', row.serial_prefix); set('.f-seri', row.serial_next ?? 1);
     set('.f-tier', row.tier); set('.f-durasi', row.duration_days); set('.f-harga', row.price);
     set('.f-hp', row.phone); set('.f-spesialis', row.specialty); set('.f-username', row.username); set('.f-role', row.role);
