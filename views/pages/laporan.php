@@ -421,7 +421,7 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
         <td class="r b"><?= e($n($totMember)) ?></td></tr>
     </tbody>
   </table>
-  <table style="table-layout:fixed;margin-bottom:0">
+  <table style="table-layout:fixed">
     <colgroup>
       <col style="width:26px">
       <col style="width:20%">
@@ -488,29 +488,34 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
   <table style="table-layout:fixed">
     <colgroup>
       <col style="width:26px">
-      <col style="width:77%">
+      <col style="width:20%">
+      <col style="width:12%">
+      <col style="width:9%">
+      <col style="width:13%">
+      <col style="width:9%">
+      <col style="width:14%">
       <col style="width:20%">
     </colgroup>
     <tbody>
-      <tr class="sec"><td style="width:26px">III.</td><td>Biaya Operasional Kolam</td><td class="c" style="width:140px">Jumlah (Rp)</td></tr>
+      <tr class="sec"><td style="width:26px">III.</td><td colspan="6">Biaya Operasional Kolam</td><td class="c">Jumlah (Rp)</td></tr>
       <?php $bi = 0; foreach ($L['biaya'] as $b): ?>
       <tr>
         <?php if ($bi === 0 && count($L['biaya']) > 0): ?><td rowspan="<?= count($L['biaya']) ?>"></td><?php endif; $bi++; ?>
-        <td><?= e($b['nama']) ?></td><td class="r"><?= e($n($b['jumlah'])) ?></td></tr>
+        <td colspan="6"><?= e($b['nama']) ?></td><td class="r"><?= e($n($b['jumlah'])) ?></td></tr>
       <?php endforeach; ?>
-      <tr class="sec"><td></td><td>Total Biaya Operasional</td><td class="r b"><?= e($n($totBiaya)) ?></td></tr>
-      <tr class="sec"><td>IV.</td><td>Penerimaan di Kurang BOP Kolam</td><td class="r b"><?= e($n($bersih)) ?></td></tr>
+      <tr class="sec"><td></td><td colspan="6">Total Biaya Operasional</td><td class="r b"><?= e($n($totBiaya)) ?></td></tr>
+      <tr class="sec"><td>IV.</td><td colspan="6">Penerimaan di Kurang BOP Kolam</td><td class="r b"><?= e($n($bersih)) ?></td></tr>
     </tbody>
   </table>
   <table style="table-layout:fixed">
     <colgroup>
       <col style="width:26px">
       <col style="width:22%">
-      <col style="width:50%">
-      <col style="width:25%">
+      <col style="width:55%">
+      <col style="width:20%">
     </colgroup>
     <tbody>
-      <tr class="sec-setoran"><td style="width:26px">V.</td><td>Setoran</td><td class="c">Keterangan</td><td class="c" style="width:140px">Jumlah (Rp)</td></tr>
+      <tr class="sec-setoran"><td style="width:26px">V.</td><td>Setoran</td><td class="c">Keterangan</td><td class="c">Jumlah (Rp)</td></tr>
       <tr><td rowspan="5"></td><td rowspan="3" style="vertical-align:middle">Cashbon disetor</td><td><?= e($L['setoran'][0]['nama']) ?></td><td class="r"><?= e($n($L['setoran'][0]['jumlah'])) ?></td></tr>
       <tr><td><?= e($L['setoran'][1]['nama']) ?></td><td class="r"><?= e($n($L['setoran'][1]['jumlah'])) ?></td></tr>
       <tr class="sec"><td>Total Cashbon</td><td class="r b"><?= e($n($cashbon)) ?></td></tr>
