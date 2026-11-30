@@ -270,7 +270,8 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
       // Kategori tampilan laporan. Tiket dengan kegiatan yang sama bisa
       // digabung ke sub-grup lain khusus untuk laporan (kata kunci => sub-grup).
       $mergeKat = [
-          'sport day' => 'INTERNAL_KARYAWAN',
+          'sport day' => 'INTERNAL_YAB',
+          'ekskul psam' => 'INTERNAL_YAB',
           'ekstrakurikuler' => 'INTERNAL_PSAM',
           'cashback' => 'EKSTERNAL_UMUM',
       ];
@@ -317,7 +318,7 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
           $target = null;
           foreach ($rowsPrint as $gi => $g) {
               if ($g['mergeCat'] !== $m['mergeCat']) continue;
-              if ((float) $g['ta'] !== (float) $r['ta']) continue;
+              if ($g['qa'] > 0 && $r['qa'] > 0 && (float) $g['ta'] !== (float) $r['ta']) continue;
               if ($g['qb'] > 0 && $r['qb'] > 0 && (float) $g['tb'] !== (float) $r['tb']) continue;
               if ($g['qc'] > 0 && $r['qc'] > 0 && (float) $g['tc'] !== (float) $r['tc']) continue;
               $target = $gi;
@@ -338,10 +339,14 @@ $lapLastDay = (int) date('t', mktime(0, 0, 0, $lapMonth, 1, $lapYear));
           }
           $g = &$rowsPrint[$target];
           $g['names'][] = $cleanName($r['nama']);
+          if ($g['qa'] == 0 && $r['qa'] > 0) $g['ta'] = $r['ta'];
+          if ($g['qb'] == 0 && $r['qb'] > 0) $g['tb'] = $r['tb'];
+          if ($g['qc'] == 0 && $r['qc'] > 0) $g['tc'] = $r['tc'];
           $g['qa'] += $r['qa'];
           $g['qb'] += $r['qb'];
           $g['qc'] += $r['qc'];
           $g['jml'] += $r['jml'];
+          if ((float) $g['ta'] == 0.0) $g['ta'] = $r['ta'];
           if ((float) $g['tb'] == 0.0) $g['tb'] = $r['tb'];
           if ((float) $g['tc'] == 0.0) $g['tc'] = $r['tc'];
           unset($g);
